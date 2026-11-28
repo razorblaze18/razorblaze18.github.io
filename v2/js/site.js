@@ -313,7 +313,7 @@
 
   // ---------------------------------------------------------------- before / after frames
   $('[data-ba]').forEach(function (fig) {
-    var st = fig.querySelector('.ba-stage'), r = fig.querySelector('.ba-range'), touched = false;
+    var st = fig.querySelector('.ba-stage'), r = fig.querySelector('.ba-range'), touched = false, base = +r.value || 50;   // some frames start off-centre, where the new design has its content
     var set = function (v) { st.style.setProperty('--p', v + '%'); };
     r.addEventListener('input', function () { touched = true; set(r.value); });
     r.addEventListener('pointerdown', function () { touched = true; st.classList.add('drag'); });
@@ -329,9 +329,9 @@
           if (touched) return false;
           if (!t0b) t0b = now();
           var t = Math.min(1, (now() - t0b) / 1600);
-          var v = 50 + 28 * Math.sin(t * Math.PI) * (1 - t * 0.35);      // out to the right and back
+          var v = base + Math.min(28, 92 - base) * Math.sin(t * Math.PI) * (1 - t * 0.35);      // out to the right and back
           set(v.toFixed(2)); r.value = v;
-          if (t >= 1) { set(50); r.value = 50; return false; }
+          if (t >= 1) { set(base); r.value = base; return false; }
           return true;
         });
       }, { threshold: 0.6 });

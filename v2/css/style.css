@@ -618,7 +618,7 @@ html.presenting .jrow { margin-top: 5vh; }
 .chrail-s button i::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleY(var(--f, 0)); transform-origin: center top; }
 .chrail-t { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; line-height: 1; letter-spacing: .3px; white-space: nowrap; }
 .chrail-t b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.chrail-t span { writing-mode: vertical-rl; }
+.chrail-t span { writing-mode: vertical-rl; text-orientation: sideways; font-feature-settings: "vert" 0, "vrt2" 0; }
 /* phones and tablets: a thin line across the top of the screen instead */
 @media (max-width: 1199.98px) {
   .chrail { display: flex; left: 0; right: 0; top: 0; transform: none; flex-direction: row; }
@@ -672,12 +672,11 @@ html.presenting .ds { margin-top: 4vh; gap: 4vh; }
 html.presenting .ds-c i { aspect-ratio: auto; height: 9vh; }
 html.presenting .ds-type.many .ds-s { font-size: clamp(22px, 1.9vw, 30px); }
 
-/* phones: once the page scrolls, the case-study nav sits on a solid bar instead of on top of the text */
-@media (max-width: 809.98px) {
-  .pnav { transition: transform .5s cubic-bezier(.44, 0, .56, 1), opacity .5s cubic-bezier(.44, 0, .56, 1), background-color .3s ease, padding .3s ease; }
-  .pnav.solid { background: var(--bg); padding: 18px 0 16px; }
-  .pnav.solid .pnav-w { mix-blend-mode: normal; }
-}
+/* once the page scrolls, the case-study nav sits on a solid bar instead of running over the text */
+.pnav { transition: transform .5s cubic-bezier(.44, 0, .56, 1), opacity .5s cubic-bezier(.44, 0, .56, 1), background-color .3s ease, padding .3s ease; }
+.pnav.solid { background: var(--bg); padding: 20px 0 18px; box-shadow: 0 1px 0 rgba(255, 255, 255, .08); }
+.pnav.solid .pnav-w { mix-blend-mode: normal; }
+@media (max-width: 809.98px) { .pnav.solid { padding: 18px 0 16px; } }
 /* website screenshots on a light slide get a hairline frame so the page edge doesn't melt into the slide */
 .slide.light .shot.web img { border-radius: 12px; box-shadow: 0 0 0 1px rgba(26, 26, 26, .12), 0 24px 60px -30px rgba(26, 26, 26, .35); }
 .slide.dark .shot.web img { border-radius: 12px; }
@@ -694,3 +693,111 @@ html.presenting .ds-type.many .ds-s { font-size: clamp(22px, 1.9vw, 30px); }
 @media (max-width: 809.98px) { .story { margin-top: 32px; gap: 20px; } .story li { padding-top: 14px; gap: 8px; } }
 html.presenting .story { margin-top: 4vh; }
 html.presenting .story p { font-size: var(--b5); }
+
+/* ---------------------------------------------------------------- slide spacing inside a case
+   No gap between slides any more: a gap shows the white panel behind, which read as a stray strip wherever two dark slides met.
+   Each slide carries its own room instead. Same-colour neighbours get a hairline; a change of colour gets more air. */
+.pdetails { --sp: 75px; --sb: 150px; }
+@media (min-width: 810px) and (max-width: 1199.98px) { .pdetails { --sp: 50px; --sb: 100px; } }
+@media (max-width: 809.98px) { .pdetails { --sp: 36px; --sb: 72px; } }
+html:not(.presenting) .pdetails { gap: 0; }
+html:not(.presenting) .pdetails > .slide { padding: var(--sp) 0; }
+html:not(.presenting) .pdetails > .pinfo + .slide.light,
+html:not(.presenting) .pdetails > .slide.light + .slide.dark,
+html:not(.presenting) .pdetails > .slide.dark + .slide.light { padding-top: var(--sb); }
+html:not(.presenting) .pdetails > .slide.light:has(+ .slide.dark),
+html:not(.presenting) .pdetails > .slide.dark:has(+ .slide.light),
+html:not(.presenting) .pdetails > .slide.dark:last-child { padding-bottom: var(--sb); }
+html:not(.presenting) .pdetails > .slide.light:last-child { padding-bottom: 0; }
+html:not(.presenting) .pdetails > .slide.light + .slide.light,
+html:not(.presenting) .pdetails > .slide.dark + .slide.dark { padding-top: 0; }
+html:not(.presenting) .pdetails > .slide.light + .slide.light > .wrap,
+html:not(.presenting) .pdetails > .slide.dark + .slide.dark > .wrap { border-top: 1px solid rgba(26, 26, 26, .12); padding-top: var(--sp); }
+html:not(.presenting) .pdetails > .slide.dark + .slide.dark > .wrap { border-top-color: rgba(255, 255, 255, .1); }
+/* a dark first chapter runs straight on from the dark summary block */
+html:not(.presenting) .pdetails > .pinfo + .slide.dark { padding-top: 0; }
+/* a case that ends on a dark slide: the panel behind it goes dark too, so no white band shows above "Next project" */
+.pdetails:has(> .slide.dark:last-child) { background: var(--bg); padding-bottom: 0; }
+
+/* ---------------------------------------------------------------- case opening: title and one line, the cover, then the summary in one band
+   The story used to start three screens down, behind a half-width summary and a long table. Now the summary reads across,
+   and the details sit in a compact grid under it. */
+.phead, .phead.slide { height: auto; min-height: 0; padding: 168px 0 56px; }
+.phead-t { width: 100%; }
+.phead-l { max-width: 34em; opacity: .72; margin-top: 8px; }
+.pinfo-w { align-items: stretch; gap: 96px; }
+.pinfo { padding-bottom: 120px; }
+.pcontent, .pcontent.slide { width: 100%; gap: 64px; align-items: stretch; }
+.psum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.psum-i, .psum-i:last-child { display: block; padding: 20px 0 0; border-top: 1px solid rgba(255, 255, 255, .16); border-bottom: 0; }
+.psum-i:last-child { border-top: 2px solid var(--white); }
+.psum dt { margin-bottom: 12px; }
+.pdet { gap: 40px; }
+.pmeta { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 48px; }
+.pmeta > div { min-width: 0; }
+.pmeta .wide { grid-column: span 2; }
+.pmeta dt { opacity: .56; margin-bottom: 6px; }
+.pmeta dd { margin: 0; }
+.pmeta a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (min-width: 810px) and (max-width: 1199.98px) {
+  .phead, .phead.slide { padding: 144px 0 48px; }
+  .pinfo-w { gap: 72px; } .pinfo { padding-bottom: 96px; }
+  .psum { grid-template-columns: 1fr; gap: 28px; }
+  .pmeta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 809.98px) {
+  .phead, .phead.slide { padding: 120px 0 32px; }
+  .pinfo-w { gap: 48px; } .pinfo { padding-bottom: 64px; }
+  .pcontent, .pcontent.slide { gap: 40px; }
+  .psum { grid-template-columns: 1fr; gap: 24px; }
+  .psum-i, .psum-i:last-child { padding-top: 16px; }
+  .psum dt { margin-bottom: 8px; }
+  .pmeta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+  .pmeta .wide { grid-column: 1 / -1; }
+}
+html.presenting .phead.slide { padding: 0 0 64px; height: 100vh; align-items: flex-end; }
+html.presenting .pcontent.slide { width: 90%; align-items: stretch; justify-content: center; gap: 5vh; }
+html.presenting .pcontent.slide > * { width: 100%; }
+html.presenting .psum-i { padding: 2vh 0 0; }
+
+/* a decision story beside a phone screen stacks, so each part reads as a full line */
+.split .story { grid-template-columns: 1fr; gap: 20px; margin-top: 40px; }
+
+/* ---------------------------------------------------------------- home: the work, with pictures and what changed
+   Two case studies big, then the earlier work smaller, so the page says which is which before anyone clicks. */
+.feat { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.fcard, .mcard { display: flex; flex-direction: column; color: inherit; }
+.fc-img, .mc-img { overflow: hidden; border-radius: 12px; background: #222; }
+.fc-img { aspect-ratio: 16 / 10; }
+.mc-img { aspect-ratio: 4 / 3; border-radius: 10px; }
+.fc-img img, .mc-img img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .3s ease; }
+.fc-t { display: flex; flex-direction: column; gap: 10px; padding-top: 24px; }
+.fc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.fc-h span { opacity: .56; white-space: nowrap; }
+.fc-t > p { max-width: 34em; opacity: .72; }
+.fc-t > p.fc-r { opacity: 1; padding-top: 12px; margin-top: 4px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.more-t { margin-top: 120px; }
+.more { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.mcard h3 { margin-top: 16px; }
+.mcard p { margin-top: 6px; opacity: .72; }
+.mcard span { margin-top: 10px; opacity: .48; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fcard:hover .fc-img img, .mcard:hover .mc-img img { transform: scale(1.03); }
+}
+.fcard:focus-visible, .mcard:focus-visible { outline: 2px solid var(--white); outline-offset: 6px; border-radius: 12px; }
+@media (min-width: 810px) and (max-width: 1199.98px) {
+  .feat { gap: 32px; }
+  .more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
+  .more-t { margin-top: 96px; }
+}
+@media (max-width: 809.98px) {
+  .feat { grid-template-columns: 1fr; gap: 48px; margin-top: 8px; }
+  .fc-t { padding-top: 18px; }
+  .more-t { margin-top: 40px; }
+  .more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; margin-top: 8px; }
+  .mcard h3 { margin-top: 12px; }
+}
+
+/* footer: the address itself, so nobody has to hover to find it */
+.foot-mail { opacity: .72; margin-top: -16px; }
+.foot-links { flex-wrap: wrap; }

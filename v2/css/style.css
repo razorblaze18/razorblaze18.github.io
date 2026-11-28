@@ -801,3 +801,11 @@ html.presenting .psum-i { padding: 2vh 0 0; }
 /* footer: the address itself, so nobody has to hover to find it */
 .foot-mail { opacity: .72; margin-top: -16px; }
 .foot-links { flex-wrap: wrap; }
+
+/* posters: four in a row on a wide screen, two by two on a phone; a render and its poster sit side by side, not too big */
+.jrow.pair { max-width: 960px; }
+@media (max-width: 809.98px) {
+  .jrow.posters img, .jrow.posters img:first-child { flex: 1 1 calc(50% - 6px) !important; }
+  .jrow.pair img:first-child { flex-basis: 0% !important; }
+  .jrow.pair { flex-wrap: nowrap; }
+}

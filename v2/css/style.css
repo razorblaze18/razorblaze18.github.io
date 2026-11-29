@@ -878,3 +878,7 @@ html.presenting .it figcaption span { display: none; }
 .sm-m .sm-l { font-size: 11px; stroke-width: 4px; }
 html.presenting .sysmap-f { margin-top: 3vh; }
 html.presenting .sysmap.sm-d { max-height: 62vh; width: auto; margin: 0 auto; }
+
+/* King Pins: the owner's rules and my calls, a lead line and a detail under it */
+.sides li b { display: block; font-weight: 500; }
+.sides li span { display: block; margin-top: 8px; opacity: .72; }

@@ -882,3 +882,188 @@ html.presenting .sysmap.sm-d { max-height: 62vh; width: auto; margin: 0 auto; }
 /* King Pins: the owner's rules and my calls, a lead line and a detail under it */
 .sides li b { display: block; font-weight: 500; }
 .sides li span { display: block; margin-top: 8px; opacity: .72; }
+
+/* ================================================================== present mode: a 16:9 deck (deck.js)
+   Every slide sits on a 1600 x 900 stage that scales to the screen, so type, margins and frame are the same on any display.
+   The type scale is pinned to the desktop sizes inside the stage, whatever the window is. */
+html.decking, html.decking body { overflow: hidden !important; }
+html.decking .chrail, html.decking .cursor, html.decking .noise { display: none !important; }
+.deck {
+  position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: var(--white); color: var(--ink); outline: none;
+  --h1: 124px; --h1ls: -2px; --h2: 15px; --h3: 40px; --h3ls: -.5px; --h4: 80px; --h4ls: -2px; --h5: 60px; --h5ls: -1.5px;
+  --b1: 34px; --b1ls: -.4px; --b2: 32px; --b2ls: -.4px; --b3: 28px; --b3ls: -.4px; --b3lh: 1.5; --b4: 24px; --b4lh: 1.55;
+  --b5: 22px; --b6: 20px; --b6ls: -.4px; --b7: 17px; --b7ls: -.3px; --bt: 18px; --btls: -.3px; --s1: 120px; --s1ls: -3px;
+}
+.deck[hidden] { display: none; }
+.deck.is-dark { color: #fff; }
+.dk-stage {
+  position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: 50% 50%;
+  color: var(--ink); --line: rgba(26, 26, 26, .14);
+}
+.dk-stage.is-dark { color: #fff; --line: rgba(255, 255, 255, .16); }
+.dk-eyebrow { position: absolute; left: 120px; top: 60px; display: flex; align-items: center; gap: 14px; opacity: .56; }
+.dk-eyebrow i { width: 36px; height: 1px; background: currentColor; }
+.dk-slot { position: absolute; left: 120px; right: 120px; top: 120px; bottom: 112px; display: flex; align-items: center; }
+.dk-slot.top { align-items: flex-start; }
+.dk-fit { flex: none; width: 100%; transform: scale(var(--f, 1)); transform-origin: 0 0; }
+.dk-foot { position: absolute; left: 120px; right: 120px; bottom: 44px; display: flex; justify-content: space-between; font-size: 15px; letter-spacing: .2px; opacity: .48; font-variant-numeric: tabular-nums; }
+.dk-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); }
+.dk-bar i { display: block; height: 100%; width: var(--p, 0%); background: currentColor; opacity: .55; transition: width .45s cubic-bezier(.2, .7, .2, 1); }
+
+/* the slide's own wrapper, freed from the page layout */
+.dk-s.slide { display: block; height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; width: 100% !important; transform: none !important; }
+.dk-s > .wrap { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.dk-s [data-m], .dk-s .ph, .dk-s [data-row] { opacity: 1 !important; transform: none !important; transition: none !important; }
+.dk-s { transition: opacity .32s ease, transform .42s cubic-bezier(.2, .7, .2, 1); }
+.dk-s.dk-enter { opacity: 0; transform: translateY(14px) !important; transition: none; }
+.dk-s .s-label { display: none; }
+.dk-s .note:not(.keep) { display: none; }
+.dk-s.vis .story, .dk-s.vis .s-p { display: none; }
+.dk-s .s-h { max-width: 22ch; line-height: 1.16em; }
+.dk-s .s-p { max-width: 38em; margin-top: 24px; }
+.dk-s .split { gap: 80px; align-items: center; }
+.dk-s .split .s-h { max-width: 14ch; }
+
+/* spacing on stage: one rhythm between the headline and what follows */
+.dk-s .cards, .dk-s .nums, .dk-s .steps, .dk-s .quotes, .dk-s .gallery, .dk-s .jrow, .dk-s .iters, .dk-s .sysmap-f,
+.dk-s .ba, .dk-s .story, .dk-s .sides, .dk-s .ds, .dk-s > .wrap > .shot, .dk-s .callout { margin-top: 56px; }
+.dk-s .callout + .callout { margin-top: 24px; }
+
+/* pictures sized for the frame, so the slide doesn't have to shrink to fit them */
+.dk-s .shot img { display: block; width: auto; max-width: 100%; max-height: 560px; margin: 0 auto; }
+.dk-s .shot.wide img { max-height: 520px; }
+.dk-s .shot.flow { overflow: visible; }
+.dk-s .shot.flow img { width: 100%; max-width: 100%; max-height: none; }
+.dk-s .split .shot img { max-height: 640px; }
+.dk-s .ba { max-width: 880px; margin-left: auto; margin-right: auto; }
+.dk-s .gallery img { max-height: 520px; width: auto; max-width: 100%; margin: 0 auto; }
+.dk-s .pinned img { max-height: 620px; width: auto; }
+.dk-s .pinned.phone-wrap { max-width: none; }
+.dk-s .pin-img img { max-height: 620px; }
+.dk-s .jrow { margin-left: auto; margin-right: auto; }
+.dk-s .jrow.phones { max-width: 780px; gap: 28px; flex-wrap: nowrap; overflow: visible; margin-right: auto; padding: 0; }
+.dk-s .jrow.phones img { flex-basis: 0% !important; }
+.dk-s .jrow.posters { max-width: 1240px; }
+.dk-s .iters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 28px; margin-top: 44px; }
+.dk-s .it figcaption { grid-template-columns: 1fr; gap: 0; margin-top: 10px; }
+.dk-s .it figcaption span { display: none; }
+.dk-s .it-tag { top: 10px; left: 10px; padding: 4px 10px; font-size: 14px; }
+.dk-s .sysmap-f { margin-top: 40px; }
+.dk-s .sysmap.sm-d { display: block !important; width: auto; height: 600px; max-width: 100%; margin: 0 auto; }
+.dk-s .sysmap.sm-m { display: none !important; }
+
+/* the opening frames */
+.k-title .dk-slot { align-items: flex-end; bottom: 140px; }
+.dk-s.phead { display: block; }
+.dk-s.phead .phead-w { width: 100%; display: block; overflow: visible; }
+.dk-s.phead .phead-t { width: 100%; overflow: visible; gap: 0; }
+.dk-s.phead h1 { font-size: 176px; line-height: 1; letter-spacing: -5px; margin: 0; }
+.dk-s.phead .phead-l { max-width: 30em; font-size: 30px; line-height: 1.45; margin-top: 40px; opacity: .7; }
+.k-cover .dk-slot { inset: 0; display: block; }
+.k-cover .dk-fit { width: 100%; height: 100%; transform: none; }
+.k-cover .dk-s, .k-cover .dk-s .pci { width: 100% !important; height: 100% !important; }
+.k-cover .dk-s .pci img { width: 100%; height: 100%; object-fit: cover; transform: none !important; }
+.k-cover .dk-eyebrow, .k-cover .dk-foot { display: none; }
+.dk-s.pcontent { display: block; }
+.dk-s.pcontent .psum { gap: 56px; }
+.dk-s.pcontent .psum dd { font-size: 24px; line-height: 1.5; }
+.dk-s.pcontent .pdet { margin-top: 64px; }
+.dk-s.pcontent .pmeta dd { font-size: 19px; }
+.k-end .dk-slot { justify-content: center; text-align: center; }
+.dk-s.next { text-align: center; }
+.dk-s.next .big-link { font-size: 150px; }
+
+/* controls: fade in when the pointer moves */
+.dk-ctl {
+  position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 8px); z-index: 3; display: flex; align-items: center; gap: 4px;
+  padding: 6px; border-radius: 999px; background: rgba(20, 20, 20, .82); color: #fff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; font-size: 14px;
+}
+.deck.awake .dk-ctl, .dk-ctl:focus-within { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.dk-ctl button { border: 0; background: none; color: inherit; font: inherit; padding: 9px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.dk-ctl button:hover, .dk-ctl button:focus-visible { background: rgba(255, 255, 255, .14); outline: none; }
+.dk-ctl svg, .pv-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dk-ctl > i { width: 1px; height: 20px; background: rgba(255, 255, 255, .2); margin: 0 4px; }
+.dk-live { position: absolute; left: -9999px; }
+.deck.show-live .dk-live { left: 50%; top: 24px; transform: translateX(-50%); background: rgba(20, 20, 20, .9); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 4; }
+
+/* notes on the same screen, for rehearsing (N) */
+.dk-notes { position: absolute; left: 0; right: 0; bottom: 0; height: 36vh; z-index: 2; background: rgba(16, 16, 16, .94); color: #eee; overflow: auto; overscroll-behavior: contain; }
+.deck.with-notes .dk-stage { top: 32vh; transform: translate(-50%, -50%) scale(calc(var(--s, 1) * .64)); }
+.dk-notes-in { max-width: 980px; margin: 0 auto; padding: 28px 40px 80px; }
+
+/* the notes themselves, in the panel and in the presenter window */
+.dk-notes h4, .pv-notes h4 { margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; opacity: .5; }
+.dk-notes section, .pv-notes section { margin-bottom: 28px; }
+.dk-notes p, .pv-notes p, .dk-notes li, .pv-notes li { margin: 0 0 10px; font-size: 19px; line-height: 1.55; }
+.dk-notes ul, .pv-notes ul { margin: 0; padding-left: 1.1em; }
+.nt-say p { font-size: 22px !important; line-height: 1.5 !important; color: #fff; }
+.nt-ask .q { font-weight: 500; margin-bottom: 4px !important; }
+.nt-ask .a { opacity: .8; margin-bottom: 16px !important; }
+.nt-hid p { opacity: .7; font-size: 16px !important; }
+.nt-hid .src { font-size: 14px !important; opacity: .5; }
+.nt-none { opacity: .5; }
+.nt-lock { max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.nt-lock p { opacity: .7; font-size: 16px !important; }
+.nt-lock input[type=password] { font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); color: #fff; }
+.nt-lock input[type=password]:focus { outline: 2px solid #fff; outline-offset: 1px; }
+.nt-lock label { display: flex; gap: 8px; align-items: center; font-size: 15px; opacity: .8; }
+.nt-lock button { align-self: flex-start; font: inherit; font-size: 15px; padding: 10px 18px; border-radius: 999px; border: 0; background: #fff; color: #111; cursor: pointer; }
+.nt-lock.busy button { opacity: .5; }
+
+/* ================================================================== the presenter window (?presenter) */
+html.pv-mode, html.pv-mode body { background: #111; color: #eee; overflow: hidden; height: 100%; }
+html.pv-mode body > *:not(.pv) { display: none !important; }
+.pv { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; font-family: "DM Sans", sans-serif; }
+.pv-top { display: flex; align-items: center; gap: 20px; padding: 16px 28px; border-bottom: 1px solid rgba(255, 255, 255, .1); font-size: 15px; }
+.pv-title { font-weight: 500; font-size: 17px; }
+.pv-count, .pv-time, .pv-clock { font-variant-numeric: tabular-nums; opacity: .7; }
+.pv-time { font-size: 22px; opacity: 1; }
+.pv-sp { flex: 1; }
+.pv-reset { font: inherit; font-size: 13px; color: inherit; background: rgba(255, 255, 255, .08); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.pv-main { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 32px; padding: 24px 28px; min-height: 0; }
+.pv-left { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+.pv-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); background: #222; }
+.pv-frame .dk-stage { transform: translate(-50%, -50%) scale(var(--s, .3)); }
+.pv-frame .dk-ctl, .pv-frame .dk-bar { display: none; }
+.pv-nextw { display: flex; flex-direction: column; gap: 8px; width: 58%; }
+.pv-nextw.done .pv-frame { visibility: hidden; }
+.pv-lab { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .5; }
+.pv-status { margin-top: auto; font-size: 14px; opacity: .55; }
+.pv.is-live .pv-status { opacity: .8; }
+.pv-notes { overflow: auto; padding-right: 8px; min-height: 0; }
+.pv-nav { display: flex; justify-content: space-between; gap: 12px; padding: 14px 28px 20px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.pv-nav button { font: inherit; font-size: 16px; color: inherit; background: rgba(255, 255, 255, .08); border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.pv-nav button:hover, .pv-nav button:focus-visible { background: rgba(255, 255, 255, .16); outline: none; }
+.pv-nav [data-a=start] { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.pv.is-live .pv-nav [data-a=start] { visibility: hidden; }
+@media (max-width: 900px) { .pv-main { grid-template-columns: 1fr; overflow: auto; } .pv-nextw { width: 50%; } }
+
+/* stage layouts, tuned slide type by slide type */
+.dk-s .story { max-width: none; gap: 48px; }
+.dk-s .story p { font-size: 22px; line-height: 1.55; }
+.dk-s .callout { font-size: 24px; line-height: 1.5; max-width: 52em; padding: 20px 28px; }
+.dk-s.opener .s-h { font-size: 72px; max-width: 16ch; }
+.dk-s.opener .s-p { font-size: 26px; margin-top: 28px; }
+.dk-s .sides { gap: 64px; margin-top: 48px; }
+.dk-s .sides h3 { padding-bottom: 12px; }
+.dk-s .sides li { padding: 13px 0; font-size: 21px; line-height: 1.45; }
+.dk-s .sides li span { font-size: 17px; margin-top: 4px; }
+.dk-s .ds { gap: 36px; margin-top: 44px; }
+.dk-s .ds-s { font-size: 46px; }
+.dk-s .ds-type.many .ds-s { font-size: 30px; }
+.dk-s .ds-c i { aspect-ratio: auto; height: 104px; }
+.dk-s .ds-f { gap: 10px; padding-top: 18px; }
+.dk-s .ds-rules li { padding-top: 12px; }
+/* phones beside the headline, not under it */
+.dk-s.vis > .wrap:has(> .jrow.phones) { display: grid; grid-template-columns: 5fr 7fr; column-gap: 72px; align-items: center; }
+.dk-s.vis > .wrap:has(> .jrow.phones) .jrow.phones { margin-top: 0; max-width: none; }
+.dk-s.vis > .wrap:has(> .jrow.phones) .s-h { max-width: 12ch; }
+/* a screen with numbered notes: the notes sit beside it */
+.dk-s .pinned { display: flex; align-items: center; justify-content: center; gap: 40px; max-width: none; }
+.dk-s .pinned .notes { margin: 0; width: 320px; flex: none; }
+.dk-s .pinned .notes li { font-size: 18px; }
+.dk-s .split.phone, .dk-s .split.phone.flip { grid-template-columns: 4fr 8fr; }
+.dk-s .split.phone.flip > :first-child { order: 0; }
+.dk-s .split.phone .pinned { justify-content: flex-start; }

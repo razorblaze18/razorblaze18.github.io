@@ -2,7 +2,7 @@
    scroll transforms (scroll-linked, mapped the way Framer's runtime does), cursor variants, project image cursor, process track,
    photo zoom, footer curtain, case-study nav and cover parallax, Lenis smooth scroll (Framer Smooth Scroll, intensity 11).
    Added on top of Framer: page transitions with the splash columns, and a slow drift on the hero name.
-   Also the local clock and present mode (P or the Present button, arrows move, Esc exits, ?present opens it). */
+   Also the local clock. Present mode is in deck.js. */
 (function () {
   var d = document, root = d.documentElement, W = window;
   var mq = function (q) { return !!(W.matchMedia && W.matchMedia(q).matches); };
@@ -78,7 +78,7 @@
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
-      if (root.classList.contains('presenting') || leaving) return;
+      if (root.classList.contains('decking') || leaving) return;
       var url; try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
       if (url.origin !== location.origin || !/(\.html|\/)$/.test(url.pathname)) return;
       if (url.pathname === location.pathname) return;               // same page, anchors scroll as usual
@@ -317,7 +317,7 @@
     var set = function (v) { st.style.setProperty('--p', v + '%'); };
     r.addEventListener('input', function () { touched = true; set(r.value); });
     r.addEventListener('pointerdown', function () { touched = true; st.classList.add('drag'); });
-    var up = function () { st.classList.remove('drag'); if (root.classList.contains('presenting')) r.blur(); };   // arrows go back to the slides
+    var up = function () { st.classList.remove('drag'); if (root.classList.contains('decking')) r.blur(); };   // arrows go back to the slides
     r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
     // the first time it comes into view, the line sweeps across once so it reads as something to drag
     if (motion && 'IntersectionObserver' in W) {
@@ -370,80 +370,18 @@
   var cover = d.querySelector('[data-cover] img');
   var onScroll = function () {
     var y = W.scrollY;
-    if (nav && !root.classList.contains('presenting')) {
+    if (nav && !root.classList.contains('decking')) {
       if (y > lastY + 2 && y > 40) nav.classList.add('away');
       else if (y < lastY - 2 || y <= 40) nav.classList.remove('away');
       nav.classList.toggle('solid', y > 40);
     }
     lastY = y;
-    if (cover && motion && bp() !== 'S' && !root.classList.contains('presenting')) cover.style.transform = 'translate3d(0,' + (y * 0.15).toFixed(1) + 'px,0)';
+    if (cover && motion && bp() !== 'S' && !root.classList.contains('decking')) cover.style.transform = 'translate3d(0,' + (y * 0.15).toFixed(1) + 'px,0)';
   };
   if (nav || cover) { W.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
 
-  // ---------------------------------------------------------------- present mode
-  var slides = $('.slide');
-  if (!slides.length) return;
-  var hud = d.createElement('div');
-  hud.className = 'hud'; hud.setAttribute('aria-live', 'polite');
-  hud.innerHTML = '<button type="button" class="prev" aria-label="Previous slide">Prev</button>' +
-    '<span class="count"></span><button type="button" class="nxt" aria-label="Next slide">Next</button>' +
-    '<button type="button" class="exit">Exit</button>';
-  d.body.appendChild(hud);
-  var countEl = hud.querySelector('.count'), current = 0;
+  // present mode lives in deck.js
   var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-  var setCount = function () {
-    countEl.textContent = pad(current + 1) + ' / ' + pad(slides.length);
-    if (root.classList.contains('presenting')) showIn(slides[current]);
-  };
-  var go = function (i) { current = Math.max(0, Math.min(slides.length - 1, i)); slides[current].scrollIntoView({ block: 'start' }); setCount(); };
-  var start = function (full) {
-    if (root.classList.contains('presenting')) return;
-    var mid = W.innerHeight * 0.4, best = 0;
-    slides.forEach(function (s, i) { if (s.getBoundingClientRect().top <= mid) best = i; });
-    lenisOff();
-    root.classList.add('presenting');
-    if (cover) cover.style.transform = '';
-    if (full && root.requestFullscreen) root.requestFullscreen().catch(function () {});
-    requestAnimationFrame(function () { go(best); });
-  };
-  var stop = function () {
-    if (!root.classList.contains('presenting')) return;
-    root.classList.remove('presenting');
-    if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(function () {});
-    requestAnimationFrame(function () { slides[current].scrollIntoView({ block: 'start' }); lenisOn(); onScroll(); });
-    if (presentURL) history.replaceState(null, '', location.pathname + location.hash);
-  };
-  d.addEventListener('fullscreenchange', function () {
-    if (!d.fullscreenElement && root.classList.contains('presenting') && !presentURL) stop();
-  });
-  if ('IntersectionObserver' in W) {
-    var sio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > 0.55) { current = slides.indexOf(e.target); setCount(); } });
-    }, { threshold: [0.55] });
-    slides.forEach(function (s) { sio.observe(s); });
-  }
-  $('[data-present]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); start(true); }); });
-  hud.querySelector('.prev').addEventListener('click', function () { go(current - 1); });
-  hud.querySelector('.nxt').addEventListener('click', function () { go(current + 1); });
-  hud.querySelector('.exit').addEventListener('click', stop);
-  d.addEventListener('keydown', function (e) {
-    var t = e.target;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var on = root.classList.contains('presenting');
-    if (!on) { if (e.key === 'p' || e.key === 'P') { e.preventDefault(); start(true); } return; }
-    switch (e.key) {
-      case 'ArrowDown': case 'ArrowRight': case 'PageDown': case ' ':
-        e.preventDefault(); go(current + 1); break;
-      case 'ArrowUp': case 'ArrowLeft': case 'PageUp':
-        e.preventDefault(); go(current - 1); break;
-      case 'Home': e.preventDefault(); go(0); break;
-      case 'End': e.preventDefault(); go(slides.length - 1); break;
-      case 'Escape': case 'p': case 'P': stop(); break;
-      case 'f': case 'F': if (!d.fullscreenElement && root.requestFullscreen) root.requestFullscreen().catch(function () {}); break;
-    }
-  });
-  setCount();
 
   // ---------------------------------------------------------------- story chapters: a rail that fills as you move through each chapter
   var chs = $('[data-ch]');
@@ -464,8 +402,7 @@
     Array.prototype.forEach.call(rail.querySelectorAll('button'), function (btn, i) {
       btn.addEventListener('click', function () {
         var el = order[i].els[0];
-        if (root.classList.contains('presenting')) go(slides.indexOf(el));
-        else if (lenis) lenis.scrollTo(el);
+        if (lenis) lenis.scrollTo(el);
         else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       });
     });
@@ -486,5 +423,4 @@
     W.addEventListener('load', railTick);
     railTick();
   }
-  if (presentURL) start(false);
 })();

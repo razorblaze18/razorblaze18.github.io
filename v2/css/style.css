@@ -486,13 +486,26 @@ html.pt-in #splash.go .sp-cols i:nth-child(3) { transition-delay: .2s; }
 .quotes cite { display: block; margin-top: 16px; font-style: normal; opacity: .56; }
 .light .card, .light .steps li, .light .quotes blockquote, .light .ins li { border-color: rgba(26, 26, 26, .2); }
 .dark .card, .dark .steps li, .dark .quotes blockquote, .dark .ins li { border-color: rgba(255, 255, 255, .16); }
-.pin-wrap { position: relative; width: fit-content; margin: 0 auto; }
-.pin { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--ink); color: var(--white); font-size: 13px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 4px rgba(255, 255, 255, .9); }
-.dark .pin { background: var(--white); color: var(--ink); box-shadow: 0 0 0 4px rgba(26, 26, 26, .8); }
+/* Notes on a screen. The number sits in the margin, a thin line runs in to a small dot just beside the thing it means,
+   and the screen itself stays uncovered. One redline colour, the way a designer marks up a spec, on light and dark slides alike. */
+.pinned { --mk: #FF5530; --gut: 40px; }
+.pinned.phone-wrap { max-width: 420px; }
+.pin-wrap { width: fit-content; margin: 0 auto; }
+.pin-wrap.has-l { padding-left: var(--gut); }
+.pin-wrap.has-r { padding-right: var(--gut); }
+.pin-img { position: relative; }
+.mk { position: absolute; left: 0; right: 0; top: var(--y); height: 0; pointer-events: none; }
+.mk::before { content: ""; position: absolute; top: -.5px; height: 1px; background: var(--mk); }
+.mk-l::before { left: calc(-1 * var(--gut) + 22px); width: calc(var(--x) + var(--gut) - 22px); }
+.mk-r::before { left: var(--x); right: calc(-1 * var(--gut) + 22px); }
+.mk::after { content: ""; position: absolute; top: -4px; left: calc(var(--x) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--mk); box-shadow: 0 0 0 2px #fff; }
+.mk b { position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--mk); color: #fff; font-size: 11px; font-weight: 600; line-height: 22px; text-align: center; }
+.mk-l b { left: calc(-1 * var(--gut)); }
+.mk-r b { right: calc(-1 * var(--gut)); }
 .notes { margin-top: 24px; list-style: none; counter-reset: n; }
-.notes li { counter-increment: n; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(26, 26, 26, .2); }
+.notes li { counter-increment: n; display: grid; grid-template-columns: 22px 1fr; gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid rgba(26, 26, 26, .2); }
 .dark .notes li { border-color: rgba(255, 255, 255, .16); }
-.notes li::before { content: counter(n); font-weight: 600; }
+.notes li::before { content: counter(n); width: 22px; height: 22px; border-radius: 50%; background: var(--mk); color: #fff; font-size: 11px; font-weight: 600; line-height: 22px; text-align: center; margin-top: 1px; }
 .next { text-align: center; z-index: 2; }
 .next .big-link { display: inline-block; margin-top: 24px; }
 .next .row2 { margin-top: 48px; display: flex; gap: 32px; justify-content: center; }
@@ -815,3 +828,5 @@ html.presenting .psum-i { padding: 2vh 0 0; }
   .shot.flow { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .shot.flow img { width: 1100px; max-width: none; }
 }
+
+@media (max-width: 809.98px) { .pinned { --gut: 32px; } .pinned.phone-wrap { max-width: 360px; } }

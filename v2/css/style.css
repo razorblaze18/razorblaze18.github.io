@@ -1082,3 +1082,10 @@ html.pv-mode body > *:not(.pv) { display: none !important; }
   section.slide .jrow.phones { max-width: min(1080px, calc(var(--fit) * var(--sar, 1.4) + (var(--k, 3) - 1) * 32px)); }
   section.slide .sysmap-f { max-width: min(100%, calc(var(--fit) * 1.714)); }
 }
+/* [DECKCURSOR 2026-11-30] Aman: "The cursor moves away in presentation mode." The site swaps the system cursor for
+   its own dot (html.cur-on hides the real one), and the deck and the presenter window hide that dot, so there was no
+   cursor at all. In both, the real cursor comes back, with a hand on what you can press and arrows on the slider. */
+html.cur-on.decking, html.cur-on.decking *, html.cur-on.pv-mode, html.cur-on.pv-mode * { cursor: auto !important; }
+html.cur-on.decking :is(a, button, [role="button"], label, summary), html.cur-on.pv-mode :is(a, button, [role="button"], label, summary) { cursor: pointer !important; }
+html.cur-on.decking .ba-range { cursor: ew-resize !important; }
+html.cur-on.decking :is(input[type="text"], input[type="password"], textarea), html.cur-on.pv-mode :is(input[type="text"], input[type="password"], textarea) { cursor: text !important; }

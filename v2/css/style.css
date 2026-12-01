@@ -1067,3 +1067,18 @@ html.pv-mode body > *:not(.pv) { display: none !important; }
 .dk-s .split.phone, .dk-s .split.phone.flip { grid-template-columns: 4fr 8fr; }
 .dk-s .split.phone.flip > :first-child { order: 0; }
 .dk-s .split.phone .pinned { justify-content: flex-start; }
+/* [FIT 2026-11-30] Every picture fits the window. Aman: "At certain places, the images are just too big."
+   On a laptop, the before/after sliders, the phone screens and the tall screenshots ran past the bottom of the screen,
+   so you never saw one whole. Now nothing is taller than the window less a little room, and a wide picture narrows
+   to match its height. Full-width pictures keep the text's left edge; a picture in a half column stays centred in it.
+   Desktop only; phones keep their own layout, and the deck has its own caps. */
+@media (min-width: 810px) {
+  :root { --fit: max(380px, calc(100svh - 170px)); }
+  section.slide .ba { max-width: min(100%, calc(var(--fit) * var(--ar, 1.6))); }
+  section.slide .shot img, section.slide .gallery img { width: auto; max-width: 100%; max-height: var(--fit); }
+  section.slide .shot img { display: block; margin-left: auto; margin-right: auto; }
+  section.slide .shot.wide img, section.slide .shot.half img { margin-left: 0; }
+  section.slide .jrow { max-width: min(100%, calc(var(--fit) * var(--sar, 3) + (var(--k, 3) - 1) * 24px)); }
+  section.slide .jrow.phones { max-width: min(1080px, calc(var(--fit) * var(--sar, 1.4) + (var(--k, 3) - 1) * 32px)); }
+  section.slide .sysmap-f { max-width: min(100%, calc(var(--fit) * 1.714)); }
+}

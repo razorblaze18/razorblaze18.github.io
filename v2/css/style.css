@@ -1208,3 +1208,12 @@ html:not(.mo-on) .g, html:not(.mo-on) .more-t { display: none; }
 .dk-s .sf-i:not(:last-child)::after, .dk-s .sf-i:not(:last-child)::before { display: none; }
 .dk-s .sf-c > span:last-child, .dk-s .sf-nav { display: none; }
 .dk-s .sf-f img { max-height: 52vh; width: auto; max-width: 100%; }
+/* [PLAIN 2026-11-30] A one-line setup above each flow, and a key for its two marks, for a reader who has never seen it. */
+.fl-lead { margin: 0 0 4px; max-width: 46em; }
+.fl-key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 0; opacity: .72; }
+.fl-key span { display: inline-flex; align-items: center; gap: 8px; }
+.fl-key span::before { content: ""; width: 18px; height: 12px; border-radius: 4px; }
+.fl-key .k-bad::before { border: 1px solid var(--mk); box-shadow: inset 3px 0 0 var(--mk); }
+.fl-key .k-good::before { background: var(--ink); }
+.slide.dark .fl-key .k-good::before { background: var(--white); }
+.dk-s .fl-lead { display: none; }

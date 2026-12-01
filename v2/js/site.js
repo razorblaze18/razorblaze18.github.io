@@ -383,6 +383,19 @@
   // present mode lives in deck.js
   var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
 
+  // ---------------------------------------------------------------- read more: one line per part first, the full text on request
+  // [GLANCE] Without this script everything shows in full; with it, the glance is the default and a button opens the rest.
+  root.classList.add('mo-on');
+  $('[data-more]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var sc = b.closest('[data-more-scope]'); if (!sc) return;
+      var open = sc.classList.toggle('open');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (lenis && lenis.resize) lenis.resize();
+    });
+  });
+  $('details').forEach(function (dt) { dt.addEventListener('toggle', function () { if (lenis && lenis.resize) lenis.resize(); }); });
+
   // ---------------------------------------------------------------- story chapters: a rail that fills as you move through each chapter
   var chs = $('[data-ch]');
   if (chs.length) {
@@ -399,12 +412,23 @@
     }).join('') + '</div><span class="chrail-t" aria-hidden="true"><b></b><span></span></span>';
     d.body.appendChild(rail);
     var bars = rail.querySelectorAll('.chrail-s i'), tB = rail.querySelector('.chrail-t b'), tS = rail.querySelector('.chrail-t span'), shown = -1;
-    Array.prototype.forEach.call(rail.querySelectorAll('button'), function (btn, i) {
-      btn.addEventListener('click', function () {
-        var el = order[i].els[0];
-        if (lenis) lenis.scrollTo(el);
-        else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      });
+    var goCh = function (i) {
+      var el = order[i].els[0];
+      if (lenis) lenis.scrollTo(el);
+      else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    };
+    Array.prototype.forEach.call(rail.querySelectorAll('button'), function (btn, i) { btn.addEventListener('click', function () { goCh(i); }); });
+    // [GLANCE] point at the rail and every chapter shows by name, on its own card (the rail blends with the page; the card must not)
+    var peek = d.createElement('div');
+    peek.className = 'chrail-p t-b6'; peek.setAttribute('aria-hidden', 'true');
+    peek.innerHTML = order.map(function (c, i) { return '<button type="button" tabindex="-1" data-i="' + i + '"><b>' + pad(c.n) + '</b>' + c.name + '</button>'; }).join('');
+    d.body.appendChild(peek);
+    var peekT, peekOn = function () { clearTimeout(peekT); if (rail.classList.contains('on')) peek.classList.add('on'); },
+        peekOff = function () { clearTimeout(peekT); peekT = setTimeout(function () { peek.classList.remove('on'); }, 220); };
+    [rail, peek].forEach(function (el) { el.addEventListener('mouseenter', peekOn); el.addEventListener('mouseleave', peekOff); });
+    rail.addEventListener('focusin', peekOn); rail.addEventListener('focusout', peekOff);
+    Array.prototype.forEach.call(peek.querySelectorAll('button'), function (btn) {
+      btn.addEventListener('click', function () { goCh(+btn.getAttribute('data-i')); peek.classList.remove('on'); });
     });
     var railTick = function () {
       var vh = W.innerHeight, mid = vh * 0.5, cur = 0;
@@ -416,7 +440,11 @@
         bars[i].style.setProperty('--f', Math.min(1, Math.max(0, (mid - t) / Math.max(1, b - t))).toFixed(3));
         if (t <= mid) cur = i;
       });
-      if (cur !== shown) { shown = cur; tB.textContent = pad(order[cur].n); tS.textContent = order[cur].name; }
+      if (cur !== shown) {
+        shown = cur; tB.textContent = pad(order[cur].n); tS.textContent = order[cur].name;
+        Array.prototype.forEach.call(peek.querySelectorAll('button'), function (b, i) { b.classList.toggle('cur', i === cur); });
+      }
+      if (!rail.classList.contains('on')) peek.classList.remove('on');
     };
     W.addEventListener('scroll', railTick, { passive: true });
     W.addEventListener('resize', railTick);

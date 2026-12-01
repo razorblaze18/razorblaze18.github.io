@@ -1137,3 +1137,74 @@ html:not(.mo-on) .g, html:not(.mo-on) .more-t { display: none; }
 /* the deck and the presenter show the glance only, never the buttons or the folded small print */
 .dk-s .story .g { display: block !important; }
 .dk-s .story .mo, .dk-s .sides .mo, .dk-s .more-t, .dk-s .note-d, .dk-s .ptoc { display: none !important; }
+/* [FLOWS 2026-11-30] Aman: "It will be better if we explain things through flows." A story reads as steps: a Before row
+   and a Now row on one shared grid, so each step sits over its counterpart. Redline marks where it broke, a solid step
+   where it lands. A fork stacks the outcomes of the step before it. */
+.mo-on .story-w.fold:not(.open) .story { display: none; }
+.story-w.fold .more-t { margin-top: 40px; }
+.story-w.fold.open .more-t { margin-top: 28px; }
+.flow { --g: 34px; --mk: #FF5530; margin-top: 56px; display: flex; flex-direction: column; gap: 28px; }
+.fl-r { display: flex; flex-direction: column; gap: 12px; }
+.fl-k { opacity: .56; }
+.fl-s { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 var(--g); align-items: center; }
+.fl-s > li { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.fl-s > li:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: calc(-1 * var(--g) + 7px); width: calc(var(--g) - 14px); height: 1px; background: currentColor; opacity: .4; }
+.fl-s > li:not(:last-child)::before { content: ""; position: absolute; top: 50%; right: calc(-1 * var(--g) + 8px); width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); opacity: .55; }
+.fl-n { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 15px; border-radius: 12px; border: 1px solid rgba(26, 26, 26, .2); background: rgba(255, 255, 255, .55); }
+.slide.dark .fl-n { border-color: rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .04); }
+.fl-n b { font-weight: 500; line-height: 1.3; }
+.fl-n span { opacity: .64; line-height: 1.35; }
+.fl-n.bad { border-color: var(--mk); box-shadow: inset 3px 0 0 var(--mk); }
+.fl-n.good { border-color: transparent; background: var(--ink); color: var(--white); }
+.slide.dark .fl-n.good { background: var(--white); color: var(--ink); }
+.fl-n.good span { opacity: .72; }
+.flow.col { --g: 26px; margin-top: 40px; }
+.flow.col .fl-s { grid-template-columns: minmax(0, 1fr); gap: var(--g) 0; }
+.flow.col .fl-s > li:not(:last-child)::after { top: auto; right: auto; left: 50%; bottom: calc(-1 * var(--g) + 6px); width: 1px; height: calc(var(--g) - 12px); }
+.flow.col .fl-s > li:not(:last-child)::before { top: auto; right: auto; left: 50%; bottom: calc(-1 * var(--g) + 7px); margin: 0 0 0 -3px; transform: rotate(135deg); }
+.flow.col .fl-f { flex-direction: row; }
+.flow.col .fl-f .fl-n { flex: 1 1 0; }
+.flow + .ba, .flow + .jrow { margin-top: 56px; }
+@media (max-width: 809.98px) {
+  .flow { --g: 24px; margin-top: 36px; gap: 24px; }
+  .fl-s { grid-template-columns: minmax(0, 1fr); gap: var(--g) 0; }
+  .fl-s > li:not(:last-child)::after { top: auto; right: auto; left: 28px; bottom: calc(-1 * var(--g) + 5px); width: 1px; height: calc(var(--g) - 10px); }
+  .fl-s > li:not(:last-child)::before { top: auto; right: auto; left: 28px; bottom: calc(-1 * var(--g) + 6px); margin: 0 0 0 -3px; transform: rotate(135deg); }
+  .fl-n { padding: 12px 14px 13px; }
+}
+.dk-s .story-w.fold { display: none !important; }
+.dk-s .flow { margin-top: 48px; }
+/* [SFLOW 2026-11-30] Aman: "we are not showing things/features or flows completely." A product flow in its real
+   screens, left to right, numbered, an arrow between each. Wider than the column on most screens, so it scrolls
+   sideways with snap, and Back/Next buttons for a mouse. A Before frame sits apart, dimmed, before step 01. */
+.sflow { --fw: 232px; --fg: 40px; position: relative; margin-top: 56px; }
+.sf-s { list-style: none; margin: 0; padding: 4px 0 8px; display: flex; gap: var(--fg); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sf-s::-webkit-scrollbar { display: none; }
+.sf-i { position: relative; flex: 0 0 var(--fw); scroll-snap-align: start; }
+.sf-i:not(:last-child)::after { content: ""; position: absolute; top: calc(var(--fw) * 1.0825); right: calc(-1 * var(--fg) + 12px); width: calc(var(--fg) - 24px); height: 1px; background: currentColor; opacity: .4; }
+.sf-i:not(:last-child)::before { content: ""; position: absolute; top: calc(var(--fw) * 1.0825 - 3px); right: calc(-1 * var(--fg) + 13px); width: 6px; height: 6px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); opacity: .55; }
+.sf-f { margin: 0; }
+.sf-f img { display: block; width: 100%; height: auto; aspect-ratio: 540 / 1169; border-radius: 18px; box-shadow: 0 0 0 1px rgba(26, 26, 26, .12), 0 24px 50px -30px rgba(26, 26, 26, .45); }
+.slide.dark .sf-f img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.sf-i.is-tag .sf-f img { opacity: .72; }
+.sf-c { margin: 16px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: baseline; }
+.sf-n, .sf-tag { opacity: .56; font-variant-numeric: tabular-nums; }
+.sf-tag { padding: 2px 8px; border-radius: 50px; border: 1px solid currentColor; opacity: .72; }
+.sf-c b { font-weight: 500; }
+.sf-c > span:last-child { grid-column: 2; opacity: .64; line-height: 1.4; }
+.sf-nav { display: flex; gap: 8px; margin-top: 20px; }
+.sf-b { padding: 8px 16px; border-radius: 50px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; opacity: .8; }
+.sf-b:hover { opacity: 1; }
+.sf-b[disabled] { opacity: .25; cursor: default; }
+.sflow.fits .sf-nav { display: none; }
+@media (max-width: 809.98px) {
+  .sflow { --fw: 62vw; --fg: 28px; margin: 40px -5.6% 0 0; }
+  .sf-s { padding-right: 5.6%; }
+  .sf-nav { display: none; }
+}
+.dk-s .sflow { --fg: 22px; margin-top: 44px; }
+.dk-s .sf-s { overflow: visible; }
+.dk-s .sf-i { flex: 1 1 0; min-width: 0; }
+.dk-s .sf-i:not(:last-child)::after, .dk-s .sf-i:not(:last-child)::before { display: none; }
+.dk-s .sf-c > span:last-child, .dk-s .sf-nav { display: none; }
+.dk-s .sf-f img { max-height: 52vh; width: auto; max-width: 100%; }

@@ -36,7 +36,7 @@
       : s.classList.contains('pcontent') ? 'summary' : s.classList.contains('next') ? 'end' : 'slide';
     if (s.hasAttribute('data-ch')) lastCh = { n: +s.getAttribute('data-ch'), name: s.getAttribute('data-chn') };
     var bg = bgOf(s), h = s.querySelector('.s-h, h1, .big-link');
-    var visual = !!s.querySelector('img, .ba, .sysmap, .iters');
+    var visual = !!s.querySelector('img, .ba, .sysmap, .iters, .flow, .sflow');
     return { s: s, k: k, bg: bg, dark: lum(bg) < 0.5, ch: k === 'slide' ? lastCh : null, head: h ? h.textContent.trim() : '',
              visual: visual, nodes: [].slice.call(s.childNodes) };
   });

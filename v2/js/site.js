@@ -396,6 +396,20 @@
   });
   $('details').forEach(function (dt) { dt.addEventListener('toggle', function () { if (lenis && lenis.resize) lenis.resize(); }); });
 
+  // ---------------------------------------------------------------- screen flows: Back/Next step one frame; hidden when every frame fits
+  $('[data-sflow]').forEach(function (fl) {
+    var row = fl.querySelector('.sf-s'), prev = fl.querySelector('.sf-prev'), next = fl.querySelector('.sf-next');
+    var step = function () { var it = row.querySelector('.sf-i'); return it ? it.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || 32) : 300; };
+    var sync = function () {
+      var max = row.scrollWidth - row.clientWidth - 2;
+      fl.classList.toggle('fits', max <= 0);
+      prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max;
+    };
+    prev.addEventListener('click', function () { row.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    next.addEventListener('click', function () { row.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    row.addEventListener('scroll', sync, { passive: true }); W.addEventListener('resize', sync); W.addEventListener('load', sync); sync();
+  });
+
   // ---------------------------------------------------------------- story chapters: a rail that fills as you move through each chapter
   var chs = $('[data-ch]');
   if (chs.length) {

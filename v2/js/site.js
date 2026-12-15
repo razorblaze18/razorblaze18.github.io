@@ -373,6 +373,7 @@
     if (nav && !root.classList.contains('decking')) {
       if (y > lastY + 2 && y > 40) nav.classList.add('away');
       else if (y < lastY - 2 || y <= 40) nav.classList.remove('away');
+      root.classList.toggle('pnav-away', nav.classList.contains('away'));
       nav.classList.toggle('solid', y > 40);
     }
     lastY = y;
@@ -426,11 +427,48 @@
     }).join('') + '</div><span class="chrail-t" aria-hidden="true"><b></b><span></span></span>';
     d.body.appendChild(rail);
     var bars = rail.querySelectorAll('.chrail-s i'), tB = rail.querySelector('.chrail-t b'), tS = rail.querySelector('.chrail-t span'), shown = -1;
-    var goCh = function (i) {
-      var el = order[i].els[0];
-      if (lenis) lenis.scrollTo(el);
-      else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    // [SECBAR 2026-12-01] Aman: "The jump to the section should be always visible." A bar of every chapter, by name,
+    // pinned under the header. When the header slides away on the way down, the bar moves up and stays.
+    // It replaces the side rail, so its progress lines carry over: each chapter's line fills as you read it.
+    var sec = null, secItems = [], secLines = [];
+    if (nav) {
+      sec = d.createElement('nav');
+      sec.className = 'secbar'; sec.setAttribute('aria-label', 'Sections');
+      sec.innerHTML = '<ol class="secbar-s">' + order.map(function (c, i) {
+        return '<li><button type="button" data-i="' + i + '"><b>' + pad(c.n) + '</b><span>' + c.name + '</span><i aria-hidden="true"></i></button></li>';
+      }).join('') + '</ol>';
+      nav.parentNode.insertBefore(sec, nav.nextSibling);
+      root.classList.add('has-secbar');
+      secItems = Array.prototype.slice.call(sec.querySelectorAll('button'));
+      secLines = sec.querySelectorAll('i');
+      var phSet = function () { root.style.setProperty('--ph', Math.round(nav.getBoundingClientRect().height) + 'px'); };
+      if (W.ResizeObserver) new ResizeObserver(phSet).observe(nav);
+      phSet();
+    }
+    // land a chapter just under whatever is pinned at the top, not behind it
+    // going up brings the header back too, so leave room for both; going down, only the bar stays
+    var goCh = function (i, again) {
+      var el = order[i].els[0], to = el.getBoundingClientRect().top + W.scrollY;
+      var gap = (sec ? sec.offsetHeight : 0) + 24 + (to < W.scrollY && nav ? nav.offsetHeight : 0);
+      // pictures load on the way and can shift the page, so check the landing once and correct it
+      var fix = function () {
+        if (again) return;
+        var want = (sec ? sec.getBoundingClientRect().bottom : 0) + 24, now = el.getBoundingClientRect().top;
+        if (Math.abs(now - want) > 8) goCh(i, true);
+      };
+      if (lenis) lenis.scrollTo(to - gap, { onComplete: fix, immediate: !!again });
+      else { W.scrollTo({ top: to - gap, behavior: (reduce || again) ? 'auto' : 'smooth' }); setTimeout(fix, reduce ? 50 : 900); }
     };
+    secItems.forEach(function (btn, i) { btn.addEventListener('click', function () { goCh(i); }); });
+    // the summary's list of sections lands the same way
+    $('.ptoc a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var id = a.getAttribute('href').slice(1), idx = -1;
+        order.forEach(function (c, i) { if (c.els[0].id === id) idx = i; });
+        if (idx < 0) return;
+        e.preventDefault(); e.stopPropagation(); goCh(idx);
+      });
+    });
     Array.prototype.forEach.call(rail.querySelectorAll('button'), function (btn, i) { btn.addEventListener('click', function () { goCh(i); }); });
     // [GLANCE] point at the rail and every chapter shows by name, on its own card (the rail blends with the page; the card must not)
     var peek = d.createElement('div');
@@ -451,12 +489,23 @@
       rail.classList.toggle('on', top0 < vh * 0.6 && bot > vh * 0.4);
       order.forEach(function (c, i) {
         var t = c.els[0].getBoundingClientRect().top, b = c.els[c.els.length - 1].getBoundingClientRect().bottom;
-        bars[i].style.setProperty('--f', Math.min(1, Math.max(0, (mid - t) / Math.max(1, b - t))).toFixed(3));
+        var fr = Math.min(1, Math.max(0, (mid - t) / Math.max(1, b - t))).toFixed(3);
+        bars[i].style.setProperty('--f', fr);
+        if (secLines[i]) secLines[i].style.setProperty('--f', fr);
         if (t <= mid) cur = i;
       });
       if (cur !== shown) {
         shown = cur; tB.textContent = pad(order[cur].n); tS.textContent = order[cur].name;
         Array.prototype.forEach.call(peek.querySelectorAll('button'), function (b, i) { b.classList.toggle('cur', i === cur); });
+        secItems.forEach(function (b, i) {
+          b.classList.toggle('cur', i === cur);
+          if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+        // on a phone the bar scrolls sideways: keep the current chapter in view without moving the page
+        if (sec && secItems[cur]) {
+          var ol = sec.firstChild, it = secItems[cur].parentNode;
+          if (ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: Math.max(0, it.offsetLeft - 16), behavior: reduce ? 'auto' : 'smooth' });
+        }
       }
       if (!rail.classList.contains('on')) peek.classList.remove('on');
     };
@@ -465,4 +514,22 @@
     W.addEventListener('load', railTick);
     railTick();
   }
+})();
+
+/* [HOME] Each company gets its own homepage (a folder like /v2/b7q4m2/). Remember which homepage the visitor came from,
+   so "Back to home" and "All work" on a case study lead back to that same page, not the general one. */
+(function () {
+  try {
+    var p = location.pathname;
+    if (/\/work\/[^\/]+\.html$/.test(p)) {
+      var h = localStorage.getItem('home');
+      if (!h || !/^\/[\w\/-]*\/$/.test(h)) return;
+      document.querySelectorAll('a[href^="../index.html"]').forEach(function (a) {
+        var hash = a.getAttribute('href').split('#')[1];
+        a.setAttribute('href', h + (hash ? '#' + hash : ''));
+      });
+    } else if (document.querySelector('.hero')) {
+      localStorage.setItem('home', p.replace(/index\.html$/, ''));
+    }
+  } catch (e) {}
 })();

@@ -533,3 +533,16 @@
     }
   } catch (e) {}
 })();
+
+/* [VIDCOVER] Looping cover videos: only the one on show plays, only while on screen, and none for people who ask for less motion. */
+(function () {
+  var vs = [].slice.call(document.querySelectorAll('video.pvid')); if (!vs.length) return;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) { vs.forEach(function (v) { v.controls = true; }); return; }
+  if (!('IntersectionObserver' in window)) { vs.forEach(function (v) { if (v.offsetParent) v.play().catch(function () {}); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var v = e.target;
+      if (e.isIntersecting && v.offsetParent) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+  }, { threshold: 0.2 });
+  vs.forEach(function (v) { io.observe(v); });
+})();

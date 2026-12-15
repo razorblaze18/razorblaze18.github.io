@@ -1240,3 +1240,16 @@ html:not(.lenis) section.slide[id] { scroll-margin-top: 140px; }
   .secbar-s button { padding: 13px 22px 15px 0; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .secbar { transition: none; } }
+
+/* [VIDCOVER 2026-12-15] King Pins cover: the booking flow, recorded on a laptop; a phone recording on small screens */
+.pcover.has-vid, .pcover.has-vid.slide { height: auto; background: #121214; }
+.pcover.has-vid .pci { display: none; }
+.pcover .pvid { display: block; }
+.pcover .pvid-d { width: 100%; height: auto; aspect-ratio: 1440 / 900; }
+.pcover .pvid-m { display: none; }
+@media (max-width: 767.98px) {
+  .pcover.has-vid, .pcover.has-vid.slide { padding: 40px 0; }
+  .pcover .pvid-d { display: none; }
+  .pcover .pvid-m { display: block; width: min(78vw, 360px); height: auto; aspect-ratio: 640 / 1386; margin: 0 auto; border-radius: 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .08); }
+}
